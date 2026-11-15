@@ -297,7 +297,7 @@ if PRINT_EXTREME:
 
     # 1) NUM_EXTREMES objects with the lowest delta V and U < 6
     print_objects_table(
-        "25 OBJECTS: LOWEST DELTA-V (U < 6)",
+        f"{NUM_EXTREMES} OBJECTS: LOWEST DELTA-V (U < 6)",
         res_u_cleared[idx_dv_asc][:NUM_EXTREMES],
         filt_u_cleared[idx_dv_asc][:NUM_EXTREMES]
     )
@@ -305,7 +305,7 @@ if PRINT_EXTREME:
 
     # 2) NUM_EXTREMES objects with the highest delta V and U < 6
     print_objects_table(
-        "25 OBJECTS: HIGHEST DELTA-V (U < 6)",
+        f"{NUM_EXTREMES} OBJECTS: HIGHEST DELTA-V (U < 6)",
         res_u_cleared[idx_dv_asc][-NUM_EXTREMES:],
         filt_u_cleared[idx_dv_asc][-NUM_EXTREMES:]
     )
@@ -313,7 +313,7 @@ if PRINT_EXTREME:
 
     # 3) NUM_EXTREMES objects with the lowest travel time and U < 6
     print_objects_table(
-        "25 OBJECTS: LEAST TRAVEL TIME (U < 6)",
+        f"{NUM_EXTREMES} OBJECTS: LEAST TRAVEL TIME (U < 6)",
         res_u_cleared[idx_tt_asc][:NUM_EXTREMES],
         filt_u_cleared[idx_tt_asc][:NUM_EXTREMES]
     )
@@ -321,7 +321,7 @@ if PRINT_EXTREME:
 
     # 4) NUM_EXTREMES objects with the highest travel time and U < 6
     print_objects_table(
-        "25 OBJECTS: GREATEST TRAVEL TIME (U < 6)",
+        f"{NUM_EXTREMES} OBJECTS: GREATEST TRAVEL TIME (U < 6)",
         res_u_cleared[idx_tt_asc][-NUM_EXTREMES:],
         filt_u_cleared[idx_tt_asc][-NUM_EXTREMES:]
     )
@@ -346,26 +346,22 @@ for mode, min_a, max_a in requested_plots:
         print(f"Конфигурация для {mode} при a={max_a} не найдена.")
         continue
 
-    fig, ax = plt.subplots(figsize=(16, 9))
-    fig.subplots_adjust(0.054, 0.06, 0.99, 0.97)  # 0.055, 0.048
+    fig, ax = plt.subplots(figsize=plot_cfg.fig_size)
+    fig.subplots_adjust(*plot_cfg.subplot_adjust_borders)
 
     if plot_cfg.mode == "deltav":
-        ax.xaxis.set_major_locator(MultipleLocator(plot_cfg.x_maj_loc))
-        ax.xaxis.set_minor_locator(AutoMinorLocator())
-        ax.yaxis.set_minor_locator(AutoMinorLocator())
-
         under_limit_idx = np.where(data[:, 8] <= plot_cfg.threshold_value)[0]
         c0 = int(under_limit_idx.max()) if under_limit_idx.size > 0 else 0
-        plt.plot(data[:, 3], data[:, 8], ".", ms=2, color="#555")  # "grey"
+        ax.plot(data[:, 3], data[:, 8], ".", ms=2, color="#555")  # "grey"
         print("length of delta v data:", len(data[:, 3]), len(NAMES))
 
-        plt.plot(data[:c0, 3], data[:c0, 8], ".k", ms=2)
-        # plt.plot(plot_cfg.xlim, (MOON_FLIGHT_DV_LOWEST, MOON_FLIGHT_DV_LOWEST), "--m", lw=0.8)
-        # plt.plot(plot_cfg.xlim, (MOON_FLIGHT_DV, MOON_FLIGHT_DV), "--m", lw=0.8)
-        plt.plot(plot_cfg.xlim, (MOON_LOW_ORBIT_DV, MOON_LOW_ORBIT_DV), "--m")
-        plt.plot(plot_cfg.xlim, (MOON_LANDING_DV, MOON_LANDING_DV), "--m", lw=0.8)
-        plt.plot(plot_cfg.xlim, (MARS_FLIGHT_DV, MARS_FLIGHT_DV), "--r", lw=0.8)
-        plt.plot(plot_cfg.xlim, (MARS_LOW_ORBIT_DV, MARS_LOW_ORBIT_DV), "--r")
+        ax.plot(data[:c0, 3], data[:c0, 8], ".k", ms=2)
+        # ax.plot(plot_cfg.xlim, (MOON_FLIGHT_DV_LOWEST, MOON_FLIGHT_DV_LOWEST), "--m", lw=0.8)
+        # ax.plot(plot_cfg.xlim, (MOON_FLIGHT_DV, MOON_FLIGHT_DV), "--m", lw=0.8)
+        ax.plot(plot_cfg.xlim, (MOON_LOW_ORBIT_DV, MOON_LOW_ORBIT_DV), "--m")
+        ax.plot(plot_cfg.xlim, (MOON_LANDING_DV, MOON_LANDING_DV), "--m", lw=0.8)
+        ax.plot(plot_cfg.xlim, (MARS_FLIGHT_DV, MARS_FLIGHT_DV), "--r", lw=0.8)
+        ax.plot(plot_cfg.xlim, (MARS_LOW_ORBIT_DV, MARS_LOW_ORBIT_DV), "--r")
 
         ax.text(
             0.6,
@@ -392,7 +388,7 @@ for mode, min_a, max_a in requested_plots:
             },
         )
 
-        plt.plot(
+        ax.plot(
             FullResultTable_visited[:, 3],
             FullResultTable_visited[:, 8],
             "*",
@@ -436,20 +432,11 @@ for mode, min_a, max_a in requested_plots:
                 },
             )
 
-        plt.ylabel(plot_cfg.ylabel, fontsize=14)
-        desc = "характеристической скорости"
         print("Filtered by 9", c0)
-        plt.title(
-            f"Характеристическая скорость орбитального маневра для {len(data[:c0, 9])} из {len(data[:, 3])} астероидов. {MONTH} {YEAR} года",
-            fontsize=15,
-        )
-        plt.legend(loc=plot_cfg.legend_loc)
+
+        filtered_count = len(data[:c0, 9])
 
     elif plot_cfg.mode == "tt":
-        ax.xaxis.set_major_locator(MultipleLocator(plot_cfg.x_maj_loc))
-        ax.xaxis.set_minor_locator(AutoMinorLocator())
-        ax.yaxis.set_minor_locator(AutoMinorLocator())
-
         # Автоматические подписи с индивидуальными поправками (Time of Flight)
         for row in FullResultTable_visited:
             body_a, body_val = row[3], row[9]  # Извлекаем "a" и "tt"
@@ -482,9 +469,9 @@ for mode, min_a, max_a in requested_plots:
             )
 
         greys = data[data[:, 9] <= plot_cfg.threshold_value]
-        plt.plot(data[:, 3], data[:, 9], ".", ms=2, color="#555")
-        plt.plot(greys[:, 3], greys[:, 9], ".k", ms=2)
-        plt.plot(
+        ax.plot(data[:, 3], data[:, 9], ".", ms=2, color="#555")
+        ax.plot(greys[:, 3], greys[:, 9], ".k", ms=2)
+        ax.plot(
             FullResultTable_visited[:, 3],
             FullResultTable_visited[:, 9],
             "*",
@@ -496,12 +483,6 @@ for mode, min_a, max_a in requested_plots:
             zorder=9,
         )
         print(f"only if tt < {MARS_TRIP_TT} d: {len(greys)}, len: {len(data[:, 3])}")
-        plt.ylabel(plot_cfg.ylabel, fontsize=14)
-        desc = "времени полета"
-        plt.title(
-            f"Время полета для {len(greys)} из {len(data[:, 3])} астероидов. {MONTH} {YEAR} года",
-            fontsize=15,
-        )
 
         ax.text(
             0.6,
@@ -539,18 +520,36 @@ for mode, min_a, max_a in requested_plots:
                 "pad": 0,
             },
         )
-        plt.plot(plot_cfg.xlim, (MARS_TRIP_TT, MARS_TRIP_TT), "--m")
-        plt.plot(plot_cfg.xlim, (POLYAKOV_FLIGHT_DURATION / 2, POLYAKOV_FLIGHT_DURATION / 2), "--m", lw=1)
-        plt.plot(plot_cfg.xlim, (POLYAKOV_FLIGHT_DURATION, POLYAKOV_FLIGHT_DURATION), "--m", lw=0.8)
-        plt.legend(loc=plot_cfg.legend_loc)
+        ax.plot(plot_cfg.xlim, (MARS_TRIP_TT, MARS_TRIP_TT), "--m")
+        ax.plot(plot_cfg.xlim, (POLYAKOV_FLIGHT_DURATION / 2, POLYAKOV_FLIGHT_DURATION / 2), "--m", lw=1)
+        ax.plot(plot_cfg.xlim, (POLYAKOV_FLIGHT_DURATION, POLYAKOV_FLIGHT_DURATION), "--m", lw=0.8)
 
-    print(mode, "xlim", plot_cfg.xlim, "ylim", plot_cfg.ylim)
+        filtered_count = len(greys)
 
     plot_vert_pla(ax, plot_cfg.xlim, plot_cfg.ylim, xoff=0.009, show_inner_asteroids=False)
 
-    plt.xlim(plot_cfg.xlim)
-    plt.ylim(plot_cfg.ylim)
-    plt.xlabel("Большая полуось орбиты, а.е.", fontsize=14)
+    ax.xaxis.set_major_locator(MultipleLocator(plot_cfg.x_maj_loc))
+    ax.xaxis.set_minor_locator(AutoMinorLocator())
+    ax.yaxis.set_minor_locator(AutoMinorLocator())
+    ax.set_xlabel(plot_cfg.xlabel, fontsize=14)
+    ax.set_ylabel(plot_cfg.ylabel, fontsize=14)
+    ax.legend(loc=plot_cfg.legend_loc)
+    ax.set_xlim(plot_cfg.xlim)
+    ax.set_ylim(plot_cfg.ylim)
+
+    total_count = len(data[:, 3])
+    ax.set_title(
+        plot_cfg.format_title(
+            filtered=filtered_count,
+            total=total_count,
+            month=MONTH,
+            year=YEAR,
+        ),
+        fontsize=15,
+    )
+
+    print(mode, "xlim", plot_cfg.xlim, "ylim", plot_cfg.ylim)
+
     lang_suffix = "-ru" if args.translate else ""
     plt.savefig(
         plots_dir / f"mpcprb-{mode}-a{round(plot_cfg.xlim[0], 1)}-{round(plot_cfg.xlim[1], 1)}{lang_suffix}-.png",
