@@ -21,7 +21,7 @@ Data source: [IAU Minor Planet Center, The MPC Orbit (MPCORB) Database](https://
 [break down of amateur discoveries](https://minorplanetcenter.net/iau/special/AmateurDiscoveries.txt)  
 Code: [python script for plotting histograms with the distribution of Solar system objects along the semimajor axis](./plot_mpcorb_hist.py)
 * Distribution of largest trans-Neptunian objects by absolute magnitude H
-![Distribution of largest numbered and unnumbered trans-Neptunian objects by absolute magnitude H](../../../plots/solarsystem/tno-a-h-ru.png "Distribution of largest numbered and unnumbered trans-Neptunian objects by semi-major axis and absolute magnitude H")
+![Distribution of largest numbered and unnumbered trans-Neptunian objects by absolute magnitude H](../../../plots/solarsystem/tno-a-h-a30-559-ru.png "Distribution of largest numbered and unnumbered trans-Neptunian objects by semi-major axis and absolute magnitude H")
 See [version for only numbered trans-Neptunian objects](./tno-a-h-numbered-ru.png).  
 ![Distribution of largest numbered trans-Neptunian objects by delta v](../../../plots/solarsystem/tno-a-deltav-numbered-ru.png "Distribution of largest numbered trans-Neptunian objects by semi-major axis and delta v")
 Data: [MPC Web Service output as JSON file](../../../data/solarsystem/tno-largest.json).
