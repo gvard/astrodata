@@ -15,7 +15,6 @@ returning the effective axis back to the pure heliocentric value of 30.07 au.
 from dataclasses import dataclass, field
 from typing import Final
 
-import matplotlib.pyplot as plt
 from matplotlib.axes import Axes
 
 Y_OFFSET_MULTIPLIER = 0.011
@@ -35,9 +34,11 @@ class PlotConfig:
 class BodyParams:
     name: str
     runame: str
+    num: int = 0
     a: float = 0.0
     e: float = 0.0
     i: float = 0.0
+    h: float | None = None
     mpc_id: str = ""
     dv: float = 0
     tt: float = 0
@@ -104,6 +105,137 @@ PL: Final[dict[str, BodyParams]] = {
         plot_configs={"line": PlotConfig(color="grey", line_width=1.5)}),
 }
 
+
+TNO: Final[dict[str, BodyParams]] = {
+    "pl": BodyParams("Pluto", "Плутон", a=39.4817, e=0.2488, i=17.1418, mpc_id="(134340) Pluto", is_planet=True,
+        num=134340,
+        plot_configs={"alog-H": PlotConfig(dx=0.02, dy=-0.17)}),
+    "er": BodyParams("Eris", "Эрида", mpc_id="(136199) Eris", is_planet=True,
+        num=136199,
+        plot_configs={"alog-H": PlotConfig(dx=0.01, dy=0.07)}),
+    "ix": BodyParams("Ixion", "Иксион", mpc_id="(28978) Ixion", is_planet=False,
+        num=28978,
+        plot_configs={"alog-H": PlotConfig(dx=-4.09, dy=-0.04)}),
+    "or": BodyParams("Orcus", "Орк", mpc_id="(90482) Orcus", is_planet=False,
+        num=90482,
+        plot_configs={"alog-H": PlotConfig(dx=0.02, dy=-0.17)}),
+    "ac": BodyParams("Achlys", "Ахлис", mpc_id="(208996) Achlys", is_planet=False,
+        num=208996,
+        plot_configs={"alog-H": PlotConfig(dx=-3.39, dy=0.041)}),
+    "man": BodyParams("Máni", "Мани", mpc_id="(307261) Mani", is_planet=False,
+        num=307261,
+        plot_configs={"alog-H": PlotConfig(dx=-3.26, dy=-0.1)}),
+    "sal": BodyParams("Salacia", "Салация", mpc_id="(120347) Salacia", is_planet=False,
+        num=120347,
+        plot_configs={"alog-H": PlotConfig(dx=-2, dy=0.1)}),
+    "ha": BodyParams("Haumea", "Хаумеа", mpc_id="(136108) Haumea", is_planet=True,
+        num=136108,
+        plot_configs={"alog-H": PlotConfig(dx=0.01, dy=0.07)}),  # , color="#808"
+    "qu": BodyParams("Quaoar", "Квавар", mpc_id="(50000) Quaoar", is_planet=False,
+        num=50000,
+        plot_configs={"alog-H": PlotConfig(dx=0.01, dy=0.07)}),
+    "mk": BodyParams("Makemake", "Макемаке", mpc_id="(136472) Makemake", is_planet=True,
+        num=136472,
+        plot_configs={"alog-H": PlotConfig(dx=0.01, dy=0.07)}),
+    "va": BodyParams("Varda", "Варда", mpc_id="(174567) Varda", is_planet=False,
+        num=174567,
+        plot_configs={"alog-H": PlotConfig(dx=-2.9, dy=-0.125)}),
+    "ay": BodyParams("Aya", "Айа", mpc_id="(55565) Aya", is_planet=False,
+        num=55565,
+        plot_configs={"alog-H": PlotConfig(dx=0.6, dy=-0.05)}),
+    "ch": BodyParams("Chiminigagua", "Чиминигагуа", mpc_id="(532037) Chiminigagua", is_planet=False,
+        num=532037,
+        plot_configs={"alog-H": PlotConfig(dx=0.02, dy=-0.17)}),
+    "go": BodyParams("Gonggong", "Гун-гун", mpc_id="(225088) Gonggong", is_planet=False,
+        num=225088,
+        plot_configs={"alog-H": PlotConfig(dx=0.01, dy=0.07)}),
+    "se": BodyParams("Sedna", "Седна", mpc_id="(90377) Sedna", is_planet=False,
+        num=90377,
+        plot_configs={"alog-H": PlotConfig(dx=-58, dy=0.07)}),
+    "goi": BodyParams("Goibniu", "Гоибниу", mpc_id="(90568) Goibniu", is_planet=False,
+        num=90568,
+        plot_configs={"alog-H": PlotConfig(dx=0.35, dy=0.045)}),
+    "ri": BodyParams("Ritona", "Ритона", mpc_id="(145452) Ritona", is_planet=False,
+        num=145452,
+        plot_configs={"alog-H": PlotConfig(dx=0.5, dy=-0.043)}),
+    "un": BodyParams("Uni", "Уни", mpc_id="(55637) Uni", is_planet=False,
+        num=55637,
+        plot_configs={"alog-H": PlotConfig(dx=-2.5, dy=-0.02)}),
+    "vr": BodyParams("Varuna", "Варуна", mpc_id="(20000) Varuna", is_planet=False,
+        num=20000,
+        plot_configs={"alog-H": PlotConfig(dx=0.45, dy=-0.034)}),
+    "ru": BodyParams("Rumina", "Румина", mpc_id="(145451) Rumina", is_planet=False,
+        num=145451,
+        plot_configs={"alog-H": PlotConfig(dx=-8.75, dy=0.058)}),
+    "gk": BodyParams("Gǃkúnǁʼhòmdímà", "Гкъкунлъʼхомдима", mpc_id="(229762) G!kun||'homdima", is_planet=False,
+        num=229762,
+        plot_configs={"alog-H": PlotConfig(dx=-0.02, dy=0.07)}),
+    "xe": BodyParams("Xewioso", "Хевиозо", mpc_id="(78799) Xewioso", is_planet=False,
+        num=78799,
+        plot_configs={"alog-H": PlotConfig(dx=-4.17, dy=0.052)}),
+    "de": BodyParams("Dziewanna", "Девана", mpc_id="(471143) Dziewanna", is_planet=False,
+        num=471143,
+        plot_configs={"alog-H": PlotConfig(dx=-0.01, dy=0.06)}),
+    "ge": BodyParams("Geyagugv", "Кейагука", mpc_id="(768325) 2015 BP519", is_planet=False,  # Name!!!
+        num=768325,
+        plot_configs={"alog-H": PlotConfig(dx=-58, dy=-0.13)}),
+    "al": BodyParams("Alicanto", "Аликанто", mpc_id="(474640) Alicanto", is_planet=False,
+        num=474640,
+        plot_configs={"alog-H": PlotConfig(dx=-20, dy=-0.13)}),
+    "tx300": BodyParams("2002 TX300", "2002 TX300", mpc_id="(55636) 2002 TX300", is_planet=False,
+        num=55636,
+        plot_configs={"alog-H": PlotConfig(dx=0.5, dy=0.01)}),
+    "rr245": BodyParams("2015 RR245", "2015 RR245", mpc_id="(523794) 2015 RR245", is_planet=False,
+        num=523794,
+        plot_configs={"alog-H": PlotConfig(dx=1, dy=-0.07)}),
+    "qu182": BodyParams("2005 QU182", "2005 QU182", mpc_id="(303775) 2005 QU182", is_planet=False,
+        num=303775,
+        plot_configs={"alog-H": PlotConfig(dx=0.2, dy=0.055)}),
+    "xr190": BodyParams("2004 XR190", "2004 XR190", mpc_id="(612911) 2004 XR190", is_planet=False,
+        num=612911,
+        plot_configs={"alog-H": PlotConfig(dx=0.37, dy=0.045)}),
+    "st291": BodyParams("2008 ST291", "2008 ST291", mpc_id="(528381) 2008 ST291", is_planet=False,
+        num=528381,
+        plot_configs={"alog-H": PlotConfig(dx=0.5, dy=0.052)}),
+    "uz413": BodyParams("2003 UZ413", "2003 UZ413", mpc_id="(455502) 2003 UZ413", is_planet=False,
+        num=455502,
+        plot_configs={"alog-H": PlotConfig(dx=-6.15, dy=-0.12)}),
+    "rf43": BodyParams("2010 RF43", "2010 RF43", mpc_id="(589683) 2010 RF43", is_planet=False,
+        num=589683,
+        plot_configs={"alog-H": PlotConfig(dx=0.5, dy=-0.09)}),
+    "wj157": BodyParams("2011 WJ157", "2011 WJ157", mpc_id="(668381) 2011 WJ157", is_planet=False,
+        num=668381,
+        plot_configs={"alog-H": PlotConfig(dx=0.9, dy=0.048)}),
+    "vs2": BodyParams("2003 VS2", "2003 VS2", mpc_id="(84922) 2003 VS2", is_planet=False,
+        num=84922,
+        plot_configs={"alog-H": PlotConfig(dx=-5.1, dy=-0.07)}),
+    "jo179": BodyParams("2010 JO179", "2010 JO179", mpc_id="(574372) 2010 JO179", is_planet=False,
+        num=574372,
+        plot_configs={"alog-H": PlotConfig(dx=-12, dy=-0.07)}),
+    "ez51": BodyParams("2014 EZ51", "2014 EZ51", mpc_id="(523692) 2014 EZ51", is_planet=False,
+        num=523692,
+        plot_configs={"alog-H": PlotConfig(dx=0.6, dy=-0.05)}),
+    "vz98": BodyParams("2010 VZ98", "2010 VZ98", mpc_id="(445473) 2010 VZ98", is_planet=False,
+        num=445473,
+        plot_configs={"alog-H": PlotConfig(dx=2, dy=-0.1)}),
+    "uz224": BodyParams("2014 UZ224", "2014 UZ224", mpc_id="2014 UZ224", is_planet=False,
+        plot_configs={"alog-H": PlotConfig(dx=1, dy=-0.03)}),
+    "ed138": BodyParams("2026 ED138", "2026 ED138", mpc_id="2026 ED138", is_planet=False,
+        plot_configs={"alog-H": PlotConfig(dx=-0.3, dy=0.052)}),
+    "tw58": BodyParams("2022 TW58", "2022 TW58", mpc_id="2022 TW58", is_planet=False,
+        plot_configs={"alog-H": PlotConfig(dx=1.2, dy=-0.01)}),
+    "ht119": BodyParams("2017 HT119", "2017 HT119", mpc_id="2017 HT119", is_planet=False,
+        plot_configs={"alog-H": PlotConfig(dx=0.7, dy=-0.06)}),
+    "vp113": BodyParams("2012 VP113", "2012 VP113", mpc_id="2012 VP113", is_planet=False,
+        plot_configs={"alog-H": PlotConfig(dx=0.1, dy=0.052)}),
+    "fs28": BodyParams("2013 FS28", "2013 FS28", mpc_id="2013 FS28", is_planet=False,
+        plot_configs={"alog-H": PlotConfig(dx=1.4, dy=-0.08)}),
+    "us277": BodyParams("2014 US277", "2014 US277", mpc_id="2014 US277", is_planet=False,
+        plot_configs={"alog-H": PlotConfig(dx=1.3, dy=-0.08)}),
+    "dr15": BodyParams("2021 DR15", "2021 DR15", mpc_id="2021 DR15", is_planet=False,
+        plot_configs={"alog-H": PlotConfig(dx=-6, dy=-0.13)}),
+}
+
 VISITED: Final[dict[str, BodyParams]] = {
     "ce": BodyParams("Ceres", "Церера", mpc_id="(1) Ceres", is_planet=True,
         plot_configs={
@@ -153,7 +285,7 @@ VISITED: Final[dict[str, BodyParams]] = {
             ("tt", 0.59, 5.3): PlotConfig(dx=-0.12, dy=-24, color="white", bg_color="none"),
         },
     ),
-    "er": BodyParams("Eros", "Эрос", mpc_id="(433) Eros",
+    "ero": BodyParams("Eros", "Эрос", mpc_id="(433) Eros",
         plot_configs={
             ("deltav", 0.59, 2.9): PlotConfig(dx=-0.015, dy=590, color="black", bg_color="white"),
             ("deltav", 0.59, 5.3): PlotConfig(dx=-0.015, dy=590, color="black", bg_color="white"),
@@ -257,7 +389,7 @@ VISITED: Final[dict[str, BodyParams]] = {
             ("tt", 0.59, 5.3): PlotConfig(dx=-0.14, dy=-24, color="black", bg_color="white"),
         },
     ),
-    "se": BodyParams("Selam", "Селам", mpc_id="(152830) Selam",
+    "sel": BodyParams("Selam", "Селам", mpc_id="(152830) Selam",
         plot_configs={
             ("deltav", 0.59, 2.9): PlotConfig(dx=0.0, dy=0, color="white", bg_color="none"),
             ("deltav", 0.59, 5.3): PlotConfig(dx=0.0, dy=0, color="white", bg_color="none"),
